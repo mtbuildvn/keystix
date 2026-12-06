@@ -863,6 +863,7 @@ button.pill.ne{background:var(--acc);color:#fff}
 :root[data-skin=bs-tc] .gl h1{color:#fff}:root[data-skin=bs-tc] .gl .gsub{color:#E5E7EB}
 :root[data-skin=bs-tc] .head h1{color:#111827}
 :root[data-skin=bs-tc]{--glbg:linear-gradient(165deg,#111827 0%,#1F2937 55%,#374151 100%)}:root[data-skin=bs-tc] .gr{background:#F7F7F8}:root[data-skin=bs-tc] .gbox button{background:linear-gradient(135deg,#374151,#111827)}:root[data-skin=bs-tc] .gbox input:focus{outline-color:#374151}:root[data-skin=bs-tc] .gchips span{background:rgba(0,0,0,.18);color:#F3F4F6}:root[data-skin=bs-tc] .gchips .hl{background:#ffd166;color:#4a3300}:root[data-skin=bs-tc] .gate{background:#F7F7F8;background-image:radial-gradient(900px 500px at 85% -10%,#ECEDEF,transparent 70%),radial-gradient(700px 500px at 0% 100%,#F6F1E4,transparent 70%)}:root[data-skin=bs-tc] .gl h1,:root[data-skin=bs-tc] .gr h2{font-family:"Be Vietnam Pro",sans-serif}:root[data-skin=bs-tc] .pill.ok{background:#ECEEF1;color:#178a69}
+.qbox{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:12px 0;background:var(--soft,#f7f8fa)}.qh{font-weight:600;font-size:13.5px;margin:6px 0 6px}.qrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}.qrow label{display:grid;gap:4px;font-size:12.5px;color:var(--mute)}.qrow .in[readonly]{background:transparent;font-weight:600;color:var(--ink)}.qtot{margin:10px 0 0;font-size:15px}.qtot b{font-size:18px}
 .gate{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:24px;background:var(--bg,var(--bgc));overflow:auto}.gate[hidden]{display:none}
 .gbox{width:100%;max-width:1040px;min-height:480px;display:grid;grid-template-columns:1.15fr 1fr;border-radius:20px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 60px rgb(0 0 0/.12);background:var(--bg,var(--bgc))}
 .gl{background:var(--glbg,#0E5799);color:#fff;padding:44px 44px 36px;display:flex;flex-direction:column;justify-content:space-between;gap:28px;text-align:left}
@@ -971,15 +972,24 @@ function calc(){if(Cv===ver&&C)return C;Cv=ver;
  // billing
  const bl=[];const seen={};
  const raw=[];for(const x of S.rseed){const id=bid(x.b,x.m,x.room);raw.push(S.billing[id]?{...x,...S.billing[id],id}:{...x,id})}
- for(const v of Object.values(S.billing))if(v.custom&&!v.deleted)raw.push(v);
+ for(const v of Object.values(S.billing))if(v.custom&&!v.deleted)raw.push({...v});
  raw.sort((a,b)=>a.m.localeCompare(b.m)||a.b.localeCompare(b.b)||String(a.room).localeCompare(String(b.room)));
+ const UP=unitPrices();const lastIdx={};
  for(const x of raw){if(x.deleted)continue;const code=rc(x.b,x.room),k=x.m+'|'+code;seen[k]=(seen[k]||0)+1;const ky=x.m+(seen[k]>1?'/'+seen[k]:'');
+  const up=UP[x.b]||UP._;x.pE=N(x.pE)||up.e;x.pW=N(x.pW)||up.w;x.pX=N(x.pX)||up.x;
+  if(x.e0==null||x.e0==='')x.e0p=lastIdx[code]??'';
+  if(x.e1!==undefined&&x.e1!==''&&x.e0!==undefined&&x.e0!==''){x.kwh=Math.max(0,N(x.e1)-N(x.e0));x.elec=x.kwh*x.pE}
+  if(x.e1!==undefined&&x.e1!=='')lastIdx[code]=N(x.e1);
+  if(x.qty){x.water=N(x.people)*x.pW;x.xe=N(x.nx)*x.pX}else{if(x.nx==null)x.nx=x.pX?Math.round(N(x.xe)/x.pX):0;if(!x.kwh&&x.elec&&x.pE)x.kwh=Math.round(N(x.elec)/x.pE)}
   const due0=N(x.rent)+N(x.elec)+N(x.water)+N(x.service)+N(x.xe)-N(x.support);const total=x.total!=null&&x.total!==''?N(x.total):due0;
   const p=pay['THU|'+code+'|'+ky];bl.push({...x,code,ky,tt:S.bmap[x.b]||x.b,total,got:p?p.s:0,paidOn:p?p.last:'',rem:total-(p?p.s:0),due:x.m+'-05'})}
  // phân bổ
  const byId={};L.forEach(r=>byId[r.id]=r);
  const PB=merged('phanbo').map(p=>{const r=byId[p.doc]||{};const v=r.L||0,n=N(p.months)||1;const st=(p.start||'').slice(0,7);return{...p,r,val:v,tt:r.F||'',per:v/n,n,st}});
  C={km,dt,tt,qy,L,pay,chiPlan,bl,PB,byId};return C}
+function unitPrices(){if(S._up)return S._up;const acc={};const mode=a=>{const c={};a.forEach(v=>{if(v>0)c[v]=(c[v]||0)+1});const e=Object.entries(c).sort((x,y)=>y[1]-x[1])[0];return e?N(e[0]):0};
+ for(const x of S.rseed){const a=acc[x.b]||(acc[x.b]={e:[],w:[],x:[]});if(N(x.kwh)>0&&N(x.elec)>0)a.e.push(Math.round(N(x.elec)/N(x.kwh)));if(N(x.people)>0&&N(x.water)>0)a.w.push(Math.round(N(x.water)/N(x.people)));if(N(x.xe)>0)a.x.push(N(x.xe))}
+ const o={_:{e:4000,w:150000,x:150000}};for(const[b,a]of Object.entries(acc))o[b]={e:mode(a.e)||4000,w:mode(a.w)||150000,x:mode(a.x)||150000};return S._up=o}
 const bid=(b,m,r)=>'bl-'+norm(b).replace(/[^a-z0-9]/g,'')+'-'+m+'-'+norm(r).replace(/[^a-z0-9]/g,'');
 function pbIn(p,from,to){if(!p.st)return 0;const a=Math.max(mIdx(p.st),mIdx(from.slice(0,7))),b=Math.min(mIdx(p.st)+p.n,mIdx(to.slice(0,7))+1);return p.per*Math.max(0,b-a)}
 const dtName=code=>{const c=calc();if(!code)return'';if(c.dt[code])return c.dt[code].name;const b=c.bl.filter(x=>x.code===code).pop();return b?`Phòng ${b.room} – ${b.vacant?'trống':b.name}`:code};
@@ -1152,18 +1162,42 @@ R['phong']=()=>{
  <div class="tabs">${RB.map(b=>`<button class="${fl.b===b?'on':''}" data-rb="${esc(b)}">${esc(b)}</button>`).join('')}</div>
  <div class="kpis"><div class="kpi hero"><small>Tỷ lệ lấp đầy</small><b>${rows.length?Math.round(occ.length/rows.length*100):0}%</b><small>${rows.length-occ.length} phòng trống</small></div><div class="kpi"><small>Phải thu kỳ này</small><b>${vnd(due)}</b><small>tiền phòng ${vnd(sum(rows,x=>x.rent))}</small></div><div class="kpi"><small>Đã thu</small><b style="color:var(--ok)">${vnd(got)}</b></div><div class="kpi"><small>Còn phải thu</small><b style="color:var(--clay)">${vnd(due-got)}</b><small>${rows.filter(x=>x.rem>0).length} phòng</small></div><div class="kpi"><small>Tiền cọc khách đang giữ</small><b>${vnd(sum(occ,x=>x.deposit))}</b><small>là nợ phải trả khách, không phải doanh thu</small></div></div>
  <div class="flt"><label>Kỳ thu${sel('rmm',ms.map(m=>[m,m.slice(5)+'/'+m.slice(0,4)]),fl.m)}</label><label>Tìm<input class="in" id="rq" value="${esc(fl.q)}" placeholder="Phòng, tên khách, SĐT"></label><label>Lọc${sel('rst',[['unpaid','Còn phải thu'],['paid','Đã thu đủ'],['exp','HĐ hết hạn ≤ 60 ngày'],['vac','Phòng trống']],fl.st,'Mọi phòng')}</label></div>
- <div class="tw"><table class="stack"><thead><tr><th>Phòng</th><th>Khách thuê</th><th class="num">Giá thuê</th><th class="num">Cọc</th><th>Hết hạn HĐ</th><th class="num">Điện</th><th class="num">Nước · DV · xe</th><th class="num">Phải thu</th><th class="num">Đã thu</th><th>Thu tiền</th></tr></thead><tbody>${vis.map(x=>`<tr class="clk" data-room="${esc(x.id)}"><td><b>${esc(x.room)}</b><div class="sm mute">${esc(x.code)}</div></td><td>${x.vacant?'<span class="pill ne">Trống</span>':esc(x.name)}${x.phone?`<div class="sm mute">${esc(x.phone)}</div>`:''}</td><td class="num">${x.rent?vnd(x.rent):''}</td><td class="num">${x.deposit?vnd(x.deposit):''}</td><td>${x.vacant?'':endPill(x.end)}</td><td class="num">${x.elec?vnd(x.elec):''}${x.kwh?`<div class="sm mute">${x.kwh} kWh</div>`:''}</td><td class="num">${vnd(N(x.water)+N(x.service)+N(x.xe))}</td><td class="num"><b>${vnd(x.total)}</b></td><td class="num">${x.got?vnd(x.got):''}${x.paidOn?`<div class="sm mute">${fd(x.paidOn)}</div>`:''}</td><td>${x.total>0?(x.rem>0?`<button class="pill wa" data-rthu="${esc(x.id)}">Ghi thu ${tr(x.rem)}</button>`:'<span class="pill ok">Đã thu đủ</span>'):''}</td></tr>`).join('')||'<tr><td colspan="10" class="empty">Không có phòng khớp bộ lọc.</td></tr>'}
+ <div class="tw"><table class="stack"><thead><tr><th>Phòng</th><th>Khách thuê</th><th class="num">Giá thuê</th><th class="num">Cọc</th><th>Hết hạn HĐ</th><th class="num">Điện</th><th class="num">Nước · DV · xe</th><th class="num">Phải thu</th><th class="num">Đã thu</th><th>Thu tiền</th></tr></thead><tbody>${vis.map(x=>`<tr class="clk" data-room="${esc(x.id)}"><td><b>${esc(x.room)}</b><div class="sm mute">${esc(x.code)}</div></td><td>${x.vacant?'<span class="pill ne">Trống</span>':esc(x.name)}${x.phone?`<div class="sm mute">${esc(x.phone)}</div>`:''}${x.addr?`<div class="sm mute">${esc(x.addr)}</div>`:''}</td><td class="num">${x.rent?vnd(x.rent):''}</td><td class="num">${x.deposit?vnd(x.deposit):''}</td><td>${x.vacant?'':endPill(x.end)}</td><td class="num">${x.elec?vnd(x.elec):''}${x.kwh?`<div class="sm mute">${x.kwh} kWh</div>`:''}</td><td class="num">${vnd(N(x.water)+N(x.service)+N(x.xe))}<div class="sm mute">${x.people?x.people+' người':''}${x.nx?' · '+x.nx+' xe':''}</div></td><td class="num"><b>${vnd(x.total)}</b></td><td class="num">${x.got?vnd(x.got):''}${x.paidOn?`<div class="sm mute">${fd(x.paidOn)}</div>`:''}</td><td>${x.total>0?(x.rem>0?`<button class="pill wa" data-rthu="${esc(x.id)}">Ghi thu ${tr(x.rem)}</button>`:'<span class="pill ok">Đã thu đủ</span>'):''}</td></tr>`).join('')||'<tr><td colspan="10" class="empty">Không có phòng khớp bộ lọc.</td></tr>'}
  <tr class="tot"><td colspan="2">Tổng ${vis.length} phòng</td><td class="num">${vnd(sum(vis,x=>x.rent))}</td><td class="num">${vnd(sum(vis,x=>x.deposit))}</td><td></td><td class="num">${vnd(sum(vis,x=>x.elec))}</td><td class="num">${vnd(sum(vis,x=>N(x.water)+N(x.service)+N(x.xe)))}</td><td class="num">${vnd(sum(vis,x=>x.total))}</td><td class="num">${vnd(sum(vis,x=>x.got))}</td><td></td></tr></tbody></table></div>`;
 };
 function roomModal(id){const c=calc();const x=c.bl.find(r=>r.id===id);if(!x)return;const hist=c.bl.filter(r=>r.code===x.code).reverse();
- onSubmit=()=>{const o={};['name','phone','deposit','start','end','rent','elec','water','service','xe','support','note'].forEach(k=>{const e=$('#f_'+k);o[k]=['deposit','rent','elec','water','service','xe','support'].includes(k)?N(e.value):e.value.trim()});o.vacant=!o.name;o.total=null;
+ onSubmit=()=>{const o={};const MON=['deposit','rent','service','support','pE','pW','pX'],NUM=['e0','e1','people','nx'];['name','phone','addr','deposit','start','end','rent','e0','e1','pE','people','pW','nx','pX','service','support','note'].forEach(k=>{const e=$('#f_'+k);if(!e)return;const v=e.value.trim();o[k]=MON.includes(k)?N(v):NUM.includes(k)?(v===''?'':N(v)):v});if(o.e1!==''&&o.e0!==''&&N(o.e1)<N(o.e0))return toast('Chỉ số mới phải lớn hơn hoặc bằng chỉ số cũ');o.qty=true;o.vacant=!o.name;o.total=null;delete o.elec;if(o.e1===''){o.elec=N($('#f_elec').value)}
   save('billing',x.id,{...(S.billing[x.id]||{}),...(x.custom?{custom:true,b:x.b,m:x.m,room:x.room}:{}),...o});close();toast('Đã lưu')};
- modal(`<form id="fmx"><h2>${esc(x.b)} · phòng ${esc(x.room)} · kỳ ${x.m.slice(5)}/${x.m.slice(0,4)}</h2><div class="fm">${[{k:'name',l:'Khách thuê (trống = phòng trống)'},{k:'phone',l:'SĐT'},{k:'rent',l:'Giá thuê',t:'money'},{k:'deposit',l:'Tiền cọc',t:'money'},{k:'start',l:'Ngày ký HĐ',t:'date'},{k:'end',l:'Hết hạn HĐ',t:'date'},{k:'elec',l:'Tiền điện',t:'money'},{k:'water',l:'Nước',t:'money'},{k:'service',l:'Dịch vụ',t:'money'},{k:'xe',l:'Xe',t:'money'},{k:'support',l:'Hỗ trợ (giảm trừ)',t:'money'},{k:'note',l:'Ghi chú'}].map(f=>field(f,x[f.k])).join('')}</div>
+ modal(`<form id="fmx"><h2>${esc(x.b)} · phòng ${esc(x.room)} · kỳ ${x.m.slice(5)}/${x.m.slice(0,4)}</h2><div class="fm">${[{k:'name',l:'Khách thuê (trống = phòng trống)'},{k:'phone',l:'SĐT'},{k:'addr',l:'Địa chỉ khách thuê',full:true},{k:'rent',l:'Giá thuê',t:'money'},{k:'deposit',l:'Tiền cọc',t:'money'},{k:'start',l:'Ngày ký HĐ',t:'date'},{k:'end',l:'Hết hạn HĐ',t:'date'}].map(f=>field(f,x[f.k])).join('')}</div>
+ ${qtyBlock(x)}
+ <div class="fm">${[{k:'service',l:'Dịch vụ',t:'money'},{k:'support',l:'Hỗ trợ (giảm trừ)',t:'money'},{k:'note',l:'Ghi chú',full:true}].map(f=>field(f,x[f.k])).join('')}</div>
+ <p class="qtot">Tổng phải thu kỳ này: <b id="q_tot">${vnd(x.total)}</b></p>
  <p class="sm mute">Mã phòng ${esc(x.code)} · mã kỳ ${esc(x.ky)} · phải thu ${vnd(x.total)} · đã thu ${vnd(x.got)}</p>
  <h3 style="margin:10px 0 8px">Lịch sử ${hist.length} kỳ</h3><div class="tw" style="max-height:280px"><table><thead><tr><th>Kỳ</th><th>Khách</th><th class="num">Tiền phòng</th><th class="num">kWh</th><th class="num">Phải thu</th><th class="num">Đã thu</th><th>Ngày thu</th></tr></thead><tbody>${hist.map(h=>`<tr><td>${esc(h.ky)}</td><td>${h.vacant?'<span class="mute">Trống</span>':esc(h.name)}</td><td class="num">${vnd(h.rent)}</td><td class="num">${h.kwh||''}</td><td class="num">${vnd(h.total)}</td><td class="num">${vnd(h.got)}</td><td class="sm">${fd(h.paidOn)}</td></tr>`).join('')}</tbody></table></div>
- <div class="bar" style="justify-content:flex-end;margin-top:14px"><button type="button" class="btn g" data-act="close">Đóng</button><button class="btn p">Lưu</button></div></form>`,true)}
-function roomNew(){const fl=UI.fl.rm;form('Thêm phòng / khách mới cho một kỳ',[{k:'b',l:'Tòa nhà',t:'select',o:RB},{k:'m',l:'Kỳ thu (YYYY-MM)'},{k:'room',l:'Phòng'},{k:'name',l:'Khách thuê'},{k:'phone',l:'SĐT'},{k:'rent',l:'Giá thuê',t:'money'},{k:'deposit',l:'Tiền cọc',t:'money'},{k:'start',l:'Ngày ký HĐ',t:'date'},{k:'end',l:'Hết hạn HĐ',t:'date'},{k:'elec',l:'Tiền điện',t:'money'},{k:'water',l:'Nước',t:'money'},{k:'service',l:'Dịch vụ',t:'money'}],{b:fl.b,m:fl.m},o=>{
- if(!o.room||!/^\d{4}-\d{2}$/.test(o.m))return toast('Nhập phòng và kỳ dạng 2026-12');const id=bid(o.b,o.m,o.room);save('billing',id,{...o,custom:!S.rseed.some(x=>bid(x.b,x.m,x.room)===id),vacant:!o.name});close();toast('Đã thêm')})}
+ <div class="bar" style="justify-content:flex-end;margin-top:14px"><button type="button" class="btn g" data-act="close">Đóng</button><button class="btn p">Lưu</button></div></form>`,true);qtyWire()}
+function qtyBlock(x){const e0=x.e0!==undefined&&x.e0!==''?x.e0:(x.e0p??'');const v=n=>n===undefined||n===null?'':n;
+ return `<div class="qbox"><div class="qh">Điện</div><div class="qrow">
+ <label>Chỉ số cũ<input class="in num" id="f_e0" inputmode="numeric" value="${esc(v(e0))}"></label>
+ <label>Chỉ số mới<input class="in num" id="f_e1" inputmode="numeric" value="${esc(v(x.e1))}"></label>
+ <label>Số ký (kWh)<input class="in num" id="q_kwh" readonly tabindex="-1" value="${esc(v(x.kwh))}"></label>
+ <label>Đơn giá / kWh<input class="in num" id="f_pE" inputmode="numeric" value="${vnd(x.pE)}"></label>
+ <label>Tiền điện<input class="in num" id="f_elec" inputmode="numeric" value="${vnd(x.elec)}"></label></div>
+ <div class="qh">Nước</div><div class="qrow">
+ <label>Số người<input class="in num" id="f_people" inputmode="numeric" value="${esc(v(x.people))}"></label>
+ <label>Đơn giá / người<input class="in num" id="f_pW" inputmode="numeric" value="${vnd(x.pW)}"></label>
+ <label>Tiền nước<input class="in num" id="q_water" readonly tabindex="-1" value="${vnd(x.water)}"></label></div>
+ <div class="qh">Xe</div><div class="qrow">
+ <label>Số xe<input class="in num" id="f_nx" inputmode="numeric" value="${esc(v(x.nx))}"></label>
+ <label>Đơn giá / xe<input class="in num" id="f_pX" inputmode="numeric" value="${vnd(x.pX)}"></label>
+ <label>Tiền xe<input class="in num" id="q_xe" readonly tabindex="-1" value="${vnd(x.xe)}"></label></div>
+ <p class="sm mute" style="margin:6px 0 0">Nhập chỉ số cũ và mới, app tự tính số ký và tiền điện. Chỉ số cũ tự lấy từ chỉ số mới của kỳ trước. Để trống chỉ số mới nếu chỉ muốn nhập thẳng tiền điện.</p></div>`}
+function qtyWire(){const g=id=>{const e=$('#'+id);return e?N(e.value):0},has=id=>{const e=$('#'+id);return e&&e.value.trim()!==''};
+ const run=()=>{let elec;if(has('f_e1')&&has('f_e0')){const k=Math.max(0,g('f_e1')-g('f_e0'));$('#q_kwh').value=k;elec=k*g('f_pE');$('#f_elec').value=vnd(elec);$('#f_elec').readOnly=true}else{$('#f_elec').readOnly=false;elec=g('f_elec');$('#q_kwh').value=''}
+  const w=g('f_people')*g('f_pW'),xe=g('f_nx')*g('f_pX');$('#q_water').value=vnd(w);$('#q_xe').value=vnd(xe);
+  const t=g('f_rent')+elec+w+xe+g('f_service')-g('f_support');const tt=$('#q_tot');if(tt)tt.textContent=vnd(t)};
+ $('#mdl').querySelectorAll('input').forEach(e=>e.addEventListener('input',run));run()}
+function roomNew(){const fl=UI.fl.rm;form('Thêm phòng / khách mới cho một kỳ',[{k:'b',l:'Tòa nhà',t:'select',o:RB},{k:'m',l:'Kỳ thu (YYYY-MM)'},{k:'room',l:'Phòng'},{k:'name',l:'Khách thuê'},{k:'phone',l:'SĐT'},{k:'addr',l:'Địa chỉ khách thuê',full:true},{k:'people',l:'Số người'},{k:'nx',l:'Số xe'},{k:'rent',l:'Giá thuê',t:'money'},{k:'deposit',l:'Tiền cọc',t:'money'},{k:'start',l:'Ngày ký HĐ',t:'date'},{k:'end',l:'Hết hạn HĐ',t:'date'},{k:'elec',l:'Tiền điện',t:'money'},{k:'water',l:'Nước',t:'money'},{k:'service',l:'Dịch vụ',t:'money'}],{b:fl.b,m:fl.m},o=>{
+ if(!o.room||!/^\d{4}-\d{2}$/.test(o.m))return toast('Nhập phòng và kỳ dạng 2026-12');const id=bid(o.b,o.m,o.room);['people','nx'].forEach(k=>o[k]=o[k]===''||o[k]==null?'':N(o[k]));if(o.people!==''||o.nx!=='')o.qty=true;save('billing',id,{...o,custom:!S.rseed.some(x=>bid(x.b,x.m,x.room)===id),vacant:!o.name});close();toast('Đã thêm')})}
 function thuRoom(id){const x=calc().bl.find(r=>r.id===id);ledForm(null,{A:'THU',B:today(),D:x.code,F:x.tt,G:'DT_THUE',I:`Thu tiền phòng kỳ ${x.m.slice(5)}/${x.m.slice(0,4)} – phòng ${x.room} ${x.name||''}`,J:'TK_THU_PHONG',L:x.rem,Q:x.ky})}
 
 /* ============ HỢP ĐỒNG CHỦ NHÀ ============ */
@@ -1470,7 +1504,7 @@ async function doiPin(email,self){const a=prompt(self?'Nhập mã PIN mới (6 �
  const{error}=await sb.rpc('kt_doi_pin',{p_email:email,p_pin:a.trim()});toast(error?'Không đổi được: '+error.message:'Đã đổi mã PIN'+(self?'':' cho '+tenOf(email)))}
 function applySeeds(rows){S.seed={};S.rseed=[];S.lseed={};S.gseed={};S.ms={dmdt:{},dmtt:{},dmkm:{},dmquy:{},phanbo:{}};
  const g={};rows.forEach(r=>g[r.name]=r.data);
- (g.weeks||[]).forEach(x=>S.seed[x.id]=x);S.rseed=g.rooms||[];(g.leases||[]).forEach(x=>S.lseed[x.id]=x);(g.ledger||[]).forEach(x=>S.gseed[x.id]=x);
+ (g.weeks||[]).forEach(x=>S.seed[x.id]=x);S.rseed=g.rooms||[];S._up=null;(g.leases||[]).forEach(x=>S.lseed[x.id]=x);(g.ledger||[]).forEach(x=>S.gseed[x.id]=x);
  const ms=g.master;if(ms){['dmdt','dmtt','dmkm','dmquy'].forEach(k=>(ms[k]||[]).forEach(x=>S.ms[k][x.code]=x));(ms.phanbo||[]).forEach(x=>S.ms.phanbo[x.id]=x);S.nhomcp=ms.nhomcp||[];S.bmap=ms.bmap||{}}}
 async function loadAll(){
  const{data:sd,error:e1}=await sb.from('kt_seed').select('name,data');if(e1)throw e1;applySeeds(sd||[]);
