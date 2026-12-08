@@ -2639,7 +2639,7 @@ async function xaWrite(full){if(!XLA.ready||XLA.busy){if(XLA.ready)xaSchedule(15
    const hdr=sh.getRange(`A1:${xaLetter(nc-1)}1`);hdr.numberFormat=[H.map(()=>'@')];hdr.format.font.bold=true;hdr.format.font.color='#FFFFFF';hdr.format.fill.color='#2F7D55';hdr.format.wrapText=true;hdr.format.rowHeight=32;hdr.format.verticalAlignment='Center';
    const last=Math.max(nr+1,2);
    t.cols.forEach((c,i)=>{const L=xaLetter(i);const body=sh.getRange(`${L}2:${L}${last}`);
-    if(c[1]==='m'||c[1]==='n'||c[1]==='p'){body.numberFormat=Array.from({length:last-1},()=>[c[1]==='m'?'#,##0;[Red]-#,##0':c[1]==='p'?'0%':'#,##0.##'])}
+    if(c[1]==='m'||c[1]==='n'||c[1]==='p'){body.numberFormat=Array.from({length:last-1},()=>[c[1]==='m'?'#,##0;[Red]-#,##0':c[1]==='p'?'0%':'#,##0'])}
     if(c[1]==='d'){body.numberFormat=Array.from({length:last-1},()=>[XLA_FMT_D]);body.format.horizontalAlignment='Center'}
     if(c[1]==='t'||c[1]==='id'){body.numberFormat=Array.from({length:last-1},()=>['@'])}
     const edit=!t.ro&&c[2];body.format.protection.locked=!edit;
