@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
+           xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
+           xsi:type="TaskPaneApp">
+  <Id>0952c07a-26c3-412e-8162-978788f95692</Id>
+  <Version>1.0.0.0</Version>
+  <ProviderName>MT Build</ProviderName>
+  <DefaultLocale>vi-VN</DefaultLocale>
+  <DisplayName DefaultValue="Keystix"/>
+  <Description DefaultValue="Kế toán nội bộ MT Build ngay trong Excel"/>
+  <IconUrl DefaultValue="https://mtbuildvn.github.io/keystix/addin/icon-32.png"/>
+  <HighResolutionIconUrl DefaultValue="https://mtbuildvn.github.io/keystix/addin/icon-64.png"/>
+  <SupportUrl DefaultValue="https://mtbuildvn.github.io/keystix/"/>
+  <AppDomains>
+    <AppDomain>https://mtbuildvn.github.io</AppDomain>
+    <AppDomain>https://pbojrvtbftogjzxwmwuu.supabase.co</AppDomain>
+  </AppDomains>
+  <Hosts>
+    <Host Name="Workbook"/>
+  </Hosts>
+  <DefaultSettings>
+    <SourceLocation DefaultValue="https://mtbuildvn.github.io/keystix/index.html?excel=1"/>
+  </DefaultSettings>
+  <Permissions>ReadWriteDocument</Permissions>
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <Hosts>
+      <Host xsi:type="Workbook">
+        <DesktopFormFactor>
+          <GetStarted>
+            <Title resid="GS.Title"/>
+            <Description resid="GS.Desc"/>
+            <LearnMoreUrl resid="Url.Home"/>
+          </GetStarted>
+          <ExtensionPoint xsi:type="PrimaryCommandSurface">
+            <OfficeTab id="TabHome">
+              <Group id="Keystix.Group">
+                <Label resid="Grp.Label"/>
+                <Icon>
+                  <bt:Image size="16" resid="Icon.16"/>
+                  <bt:Image size="32" resid="Icon.32"/>
+                  <bt:Image size="80" resid="Icon.80"/>
+                </Icon>
+                <Control xsi:type="Button" id="Keystix.Open">
+                  <Label resid="Btn.Label"/>
+                  <Supertip>
+                    <Title resid="Btn.Label"/>
+                    <Description resid="Btn.Tip"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon.16"/>
+                    <bt:Image size="32" resid="Icon.32"/>
+                    <bt:Image size="80" resid="Icon.80"/>
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <TaskpaneId>Office.AutoShowTaskpaneWithDocument</TaskpaneId>
+                    <SourceLocation resid="Url.Pane"/>
+                  </Action>
+                </Control>
+              </Group>
+            </OfficeTab>
+          </ExtensionPoint>
+        </DesktopFormFactor>
+      </Host>
+    </Hosts>
+    <Resources>
+      <bt:Images>
+        <bt:Image id="Icon.16" DefaultValue="https://mtbuildvn.github.io/keystix/addin/icon-16.png"/>
+        <bt:Image id="Icon.32" DefaultValue="https://mtbuildvn.github.io/keystix/addin/icon-32.png"/>
+        <bt:Image id="Icon.80" DefaultValue="https://mtbuildvn.github.io/keystix/addin/icon-80.png"/>
+      </bt:Images>
+      <bt:Urls>
+        <bt:Url id="Url.Pane" DefaultValue="https://mtbuildvn.github.io/keystix/index.html?excel=1"/>
+        <bt:Url id="Url.Home" DefaultValue="https://mtbuildvn.github.io/keystix/"/>
+      </bt:Urls>
+      <bt:ShortStrings>
+        <bt:String id="GS.Title" DefaultValue="Keystix đã sẵn sàng"/>
+        <bt:String id="Grp.Label" DefaultValue="Keystix"/>
+        <bt:String id="Btn.Label" DefaultValue="Mở Keystix"/>
+      </bt:ShortStrings>
+      <bt:LongStrings>
+        <bt:String id="GS.Desc" DefaultValue="Bấm nút Mở Keystix ở thẻ Home để mở khung kế toán."/>
+        <bt:String id="Btn.Tip" DefaultValue="Mở khung Keystix bên phải và đổ dữ liệu vào các sheet."/>
+      </bt:LongStrings>
+    </Resources>
+  </VersionOverrides>
+</OfficeApp>
