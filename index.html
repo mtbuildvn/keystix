@@ -1706,7 +1706,7 @@ function pbForm(p){const isNew=!p;p=p||{months:36,start:today().slice(0,7)+'-01'
 /* ============ ĐỐI SOÁT HÓA ĐƠN ============ */
 function recon(){const c=calc(),thu=c.L.filter(r=>r.A==='THU'),used=new Set();
  const inv=Object.values(S.invoices).sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(v=>{const z=s=>norm(s).trim().replace(/^0+(?=\d)/,'');let m=thu.filter(t=>t.R&&z(t.R)===z(v.no));let auto=false;
-  if(!m.length&&v.room){const code=rc(v.building,v.room);const cand=thu.find(t=>!t.R&&!used.has(t.id)&&t.D===code&&Math.abs(t.O-v.total)<1000);if(cand){m=[cand];auto=true}}
+  if(!m.length&&v.room){const code=rc(v.building,v.room);const cand=thu.find(t=>!t.R&&!used.has(t.id)&&t.D===code&&Math.abs(t.O-v.total)<1000);if(cand){m=[cand];auto=true}else{const ky=(v.date||'').slice(0,7);const grp=thu.filter(t=>!t.R&&!used.has(t.id)&&t.D===code&&(t.Q===ky||(!t.Q&&(t.B||'').slice(0,7)===ky)));if(grp.length){m=grp;auto=true}}}
   m.forEach(t=>used.add(t.id));const got=sum(m,t=>t.O),diff=got-v.total;return{...v,m,auto,got,diff,st:!m.length?'none':Math.abs(diff)<1000?'ok':'diff'}});return{inv}}
 R['doi-soat']=()=>{const r0=recon();const ST={ok:['Khớp','nok'],diff:['Lệch tiền','nbk'],none:['Chưa thu tiền','bad']};
  const ms=[...new Set(r0.inv.map(x=>(x.date||'').slice(0,7)).filter(Boolean))].sort().reverse();const fl=UI.fl.hd||(UI.fl.hd={m:ms[0]||today().slice(0,7),st:'',q:''});
