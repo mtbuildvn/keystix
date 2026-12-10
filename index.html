@@ -1065,11 +1065,7 @@ tr.bsec td:first-child{border-left:4px solid var(--c)}tr.bsec td+td{border-left:
 </style>
 
 
-<script>(()=>{let B=null;const get=async()=>B||(B=await (await fetch('seed.json')).json());
-let DK=null;const gd=async()=>DK||(DK=await (await fetch('docs.json')).json());
-function q(t){let R0=0,R1=1e9;const o={select(){return o},order(){return o},limit(){return o},eq(){return o},range(a,b){R0=a;R1=b;return o},upsert:async()=>({}),delete(){return o},
-then(res){(async()=>{if(t==='kt_seed'){const b=await get();res({data:['weeks','rooms','leases','ledger','master'].map(n=>({name:n,data:b[n]}))})}else if(t==='kt_quyen')res({data:[{email:'toan@ketoan.mtbuild.vn',role:'quantri'},{email:'giamdoc@ketoan.mtbuild.vn',role:'xem',ghi_chu:'Giám đốc'}]});else if(t==='kt_docs'){const d=await gd();res({data:d.slice(R0,R1+1)})}else res({data:[]})})()}};return o}
-window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:location.hash.includes('login')?null:{user:{email:'toan@ketoan.mtbuild.vn'}}}})},rpc:async n=>({data:n==='kt_role'?'quantri':true}),from:q,channel:()=>({on(){return this},subscribe(){}}),storage:{from:()=>({upload:async p=>({data:{path:p},error:null}),createSignedUrl:async()=>({data:{signedUrl:new URL('Phieu_bao_no_TCB_T11.pdf',location.href).href}})})}})}})()</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 /* ===== CẤU HÌNH: dán Project URL và Publishable key của project Supabase Keystix ===== */
 const SUPA_URL='https://pbojrvtbftogjzxwmwuu.supabase.co';
@@ -2714,7 +2710,7 @@ function xaInit(){if(!XLA.on)return;document.documentElement.classList.add('in-e
   XLA.ready=true;try{Office.context.document.settings.set('Office.AutoShowTaskpaneWithDocument',true);Office.context.document.settings.saveAsync()}catch(e){}
   try{await Excel.run(async ctx=>{const ws=ctx.workbook.worksheets;ws.load('items/name,items/id');await ctx.sync();XLA.sheetIds={};ws.onChanged.add(xaOnChanged);await ctx.sync()})}catch(e){console.error(e)}
   XLA.v=-1;xaBar();render()});document.head.appendChild(s)}
-window.__kx={XLA,calc:()=>calc(),xaTables:()=>xaTables(),quyBal:()=>quyBal(),kqMonth:m=>kqMonth(m)};
+window.__kx={XLA,calc:()=>calc(),xaTables:()=>xaTables()};
 async function xaMapIds(){if(!XLA.ready)return;try{await Excel.run(async ctx=>{const ws=ctx.workbook.worksheets;ws.load('items/name,items/id');await ctx.sync();const m={};const T={phong:XLA.names.phong||'Phòng',ledger:XLA.names.ledger||'Sổ chứng từ',ddh:XLA.names.ddh||'Đơn đặt hàng',kh:XLA.names.kh||'Kế hoạch chi tuần'};for(const s of ws.items){const k=Object.keys(T).find(k=>T[k]===s.name);if(k)m[s.id]=k}XLA.sheetIds=m})}catch(e){}}
 
 /* ============ KHỞI ĐỘNG ============ */
