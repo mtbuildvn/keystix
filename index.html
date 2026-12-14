@@ -1132,7 +1132,7 @@ function calc(){if(Cv===ver&&C)return C;Cv=ver;
  for(const r of L)if(r.A==='HD_MUA'||r.A==='HD_BAN'){const p=pay[(r.A==='HD_MUA'?'CHI':'THU')+'|'+(r.D||'')+'|'+r.id];r.paid=p?p.s:0;r.rem=r.O-r.paid;r.due=r.B?addDays(r.B,N(r.P)):''}
  // billing
  const bl=[];const seen={};
- const raw=[];for(const x of S.rseed){const id=bid(x.b,x.m,x.room);raw.push(S.billing[id]?{...x,...S.billing[id],id}:{...x,id})}
+ const raw=[];const sid={};for(const x of S.rseed){let id=bid(x.b,x.m,x.room);sid[id]=(sid[id]||0)+1;if(sid[id]>1)id+='~'+sid[id];raw.push(S.billing[id]?{...x,...S.billing[id],id}:{...x,id})}
  for(const v of Object.values(S.billing))if(v.custom&&!v.deleted)raw.push({...v});
  raw.sort((a,b)=>a.m.localeCompare(b.m)||a.b.localeCompare(b.b)||String(a.room).localeCompare(String(b.room)));
  const UP=unitPrices();const lastIdx={};
@@ -1377,7 +1377,7 @@ function roomModal(id){const c=calc();const x=c.bl.find(r=>r.id===id);if(!x)retu
  <p class="sm mute" style="margin:6px 0 0">Khách chuyển 1 lần đúng tổng phải thu. Chọn ngày chuyển khoản → khi Lưu, app lập (hoặc cập nhật) <b>một</b> phiếu thu bằng tổng phải thu. Sửa tiền điện, nước, xe sau đó thì phiếu thu tự cập nhật theo. Xóa trống ngày = hủy phiếu thu.</p></div>
  <p class="sm mute">Mã phòng ${esc(x.code)} · mã kỳ ${esc(x.ky)} · phải thu ${vnd(x.total)} · đã thu ${vnd(x.got)}</p>
  <h3 style="margin:10px 0 8px">Lịch sử ${hist.length} kỳ</h3><div class="tw" style="max-height:280px"><table><thead><tr><th>Kỳ</th><th>Khách</th><th class="num">Tiền phòng</th><th class="num">Chỉ số cũ → mới</th><th class="num">kWh</th><th class="num">Phải thu</th><th class="num">Đã thu</th><th>Ngày thu</th></tr></thead><tbody>${hist.map(h=>`<tr><td>${esc(h.ky)}</td><td>${h.vacant?'<span class="mute">Trống</span>':esc(h.name)}</td><td class="num">${vnd(h.rent)}</td><td class="num">${(h.e1!==undefined&&h.e1!=='')||h.i1!=null?ix((h.e0!==undefined&&h.e0!=='')?h.e0:h.i0)+' → '+ix((h.e1!==undefined&&h.e1!=='')?h.e1:h.i1):''}</td><td class="num">${h.kwh||''}</td><td class="num">${vnd(h.total)}</td><td class="num">${vnd(h.got)}</td><td class="sm">${fd(h.paidOn)}</td></tr>`).join('')}</tbody></table></div>
- <div class="bar" style="justify-content:flex-end;margin-top:14px"><button type="button" class="btn g" data-act="close">Đóng</button><button class="btn p">Lưu</button></div></form>`,true);qtyWire()}
+ <div class="bar" style="justify-content:flex-end;margin-top:14px">${canEdit()?`<button type="button" class="btn g" data-rmroom="${esc(x.id)}" style="margin-right:auto;color:#B42318">Xóa dòng này</button>`:''}<button type="button" class="btn g" data-act="close">Đóng</button><button class="btn p">Lưu</button></div></form>`,true);qtyWire()}
 function qtyBlock(x){const e0=x.e0!==undefined&&x.e0!==''?x.e0:(x.i0!=null?x.i0:(x.e0p??''));if((x.e1===undefined||x.e1==='')&&x.i1!=null)x={...x,e1:x.i1};const v=n=>n===undefined||n===null?'':n;
  const r1={e0,e1:x.e1,add:x.eAdd,pE:x.pE,el:x.elec,note:x.eNote};const rows=[r1,...(Array.isArray(x.em)?x.em.map(r=>({...r,pE:N(r.pE)||x.pE})):[])];
  return `<div class="qbox"><div class="qh" style="display:flex;align-items:center;justify-content:space-between">Điện<button type="button" class="btn sm eadd" id="e_add">+ Thêm dòng</button></div>
@@ -2334,7 +2334,7 @@ async function viewFile(id,type){const{data,error}=await sb.storage.from('kt-hos
 /* ============ SỰ KIỆN ============ */
 document.addEventListener('click',async e=>{
  if(e.target.id==='ov')return close();
- const t=e.target.closest('[data-skin],[data-nav],[data-act],[data-led],[data-delled],[data-pv],[data-mkdos],[data-mkdos2],[data-dos],[data-row],[data-pay],[data-unpay],[data-appr],[data-delitem],[data-rb],[data-room],[data-rthu],[data-lease],[data-dellease],[data-dm],[data-dmrow],[data-deldm],[data-dmedit],[data-pt],[data-cnc],[data-agb],[data-pb],[data-delpb],[data-inv],[data-delinv],[data-link],[data-invfix],[data-dst],[data-dstat],[data-na],[data-view],[data-rmfile],[data-deldos]');if(!t)return;const d=t.dataset;
+ const t=e.target.closest('[data-skin],[data-nav],[data-act],[data-led],[data-delled],[data-pv],[data-mkdos],[data-mkdos2],[data-dos],[data-row],[data-pay],[data-unpay],[data-appr],[data-delitem],[data-rb],[data-rmroom],[data-room],[data-rthu],[data-lease],[data-dellease],[data-dm],[data-dmrow],[data-deldm],[data-dmedit],[data-pt],[data-cnc],[data-agb],[data-pb],[data-delpb],[data-inv],[data-delinv],[data-link],[data-invfix],[data-dst],[data-dstat],[data-na],[data-view],[data-rmfile],[data-deldos]');if(!t)return;const d=t.dataset;
  if(d.nav!==undefined)return go(d.nav);
  if(d.skin!==undefined){applySkin(d.skin);return toast(d.skin==='auto'?'Mỗi ngày app sẽ tự đổi giao diện. Hôm nay: '+SKINS.find(s=>s[0]===dailySkin())[1]:'Đã đổi giao diện: '+SKINS.find(s=>s[0]===d.skin)[1])}
  if(d.led&&!d.act){e.stopPropagation();const r=calc().L.find(x=>x.id===d.led);return r&&ledForm(r)}
@@ -2351,7 +2351,8 @@ document.addEventListener('click',async e=>{
  if(d.delitem){const w=weeks().find(x=>x.id===UI.wk);saveWeek({...w,items:w.items.filter(x=>x.id!==d.delitem)});close();return}
  if(d.rb){UI.fl.rm.b=d.rb;UI.fl.rm.m='';return render()}
  if(d.rthu){e.stopPropagation();return thuRoom(d.rthu)}
- if(d.room)return roomModal(d.room);
+ if(d.rmroom){const x=calc().bl.find(r=>r.id===d.rmroom);if(!x||!canEdit())return;if(x.got>0)return toast('Dòng này đã có phiếu thu – bỏ tích "đã thu" trước rồi mới xóa');if(!confirm(`Xóa dòng phòng ${x.room} (${x.name||'trống'}) kỳ ${x.m.slice(5)}/${x.m.slice(0,4)}?`))return;save('billing',x.id,{...(S.billing[x.id]||{}),...(x.custom?{custom:true,b:x.b,m:x.m,room:x.room}:{}),deleted:true});close();return toast('Đã xóa dòng')}
+  if(d.room)return roomModal(d.room);
  if(d.lease)return leaseForm(leases().find(l=>l.id===d.lease));
  if(d.dellease){remove('leases',d.dellease);return close()}
  if(d.dm){UI.dm=d.dm;UI.dmq='';return render()}
